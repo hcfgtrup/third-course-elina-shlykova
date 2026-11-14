@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Библиотека (поиск и пагинация)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Моя библиотека</h1>
+
+    <div class="controls">
+      <input type="text" id="search" placeholder="Поиск по названию или автору">
+      <select id="available-filter">
+        <option value="">Все</option>
+        <option value="true">Доступные</option>
+        <option value="false">Выданные</option>
+      </select>
+      <select id="sort">
+        <option value="id">По ID</option>
+        <option value="title">По названию</option>
+        <option value="author">По автору</option>
+        <option value="year">По году</option>
+      </select>
+      <select id="order">
+        <option value="asc">По возрастанию</option>
+        <option value="desc">По убыванию</option>
+      </select>
+      <select id="limit">
+        <option value="5" selected>5 на странице</option>
+        <option value="10">10 на странице</option>
+        <option value="20">20 на странице</option>
+      </select>
+    </div>
+
+    <form id="book-form">
+      <input type="text" id="title" placeholder="Название" required>
+      <input type="text" id="author" placeholder="Автор" required>
+      <input type="number" id="year" placeholder="Год">
+      <button type="submit">Добавить</button>
+    </form>
+
+    <p id="message"></p>
+
+    <ul id="book-list"></ul>
+
+    <div class="pagination-controls">
+      <button id="prev">Назад</button>
+      <span id="page-info"></span>
+      <button id="next">Вперёд</button>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

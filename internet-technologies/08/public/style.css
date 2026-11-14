@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+.container { max-width: 900px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+h1 { margin-top: 0; }
+.controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+button { background: #222; color: #fff; cursor: pointer; border: none; }
+button:hover { background: #555; }
+button:disabled { background: #ccc; cursor: not-allowed; }
+form { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+#message { font-weight: bold; color: #d9534f; margin-bottom: 20px; }
+ul { list-style: none; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; }
+.book-info { flex: 1; }
+.book-title { font-weight: bold; }
+.book-details { font-size: 14px; color: #666; }
+.actions { display: flex; gap: 5px; }
+.btn-edit { background: #007bff; }
+.btn-delete { background: #dc3545; }
+.pagination-controls { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 20px; }
