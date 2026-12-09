@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Занятие 10 — Задачи и переводы (Express + SQLite)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Задачи и складские переводы</h1>
+
+    <section class="card">
+      <h2>Новая задача</h2>
+      <form id="taskForm" class="row">
+        <input id="taskTitle" type="text" placeholder="Название задачи" required />
+        <select id="taskPriority">
+          <option value="1">Приоритет 1</option>
+          <option value="2" selected>Приоритет 2</option>
+          <option value="3">Приоритет 3</option>
+          <option value="4">Приоритет 4</option>
+          <option value="5">Приоритет 5</option>
+        </select>
+        <button type="submit">Добавить</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Фильтры и сортировка</h2>
+      <div class="row">
+        <input id="searchInput" type="search" placeholder="Поиск по названию..." />
+        <select id="doneFilter">
+          <option value="">Все</option>
+          <option value="false">Невыполненные</option>
+          <option value="true">Выполненные</option>
+        </select>
+        <select id="sortSelect">
+          <option value="id:ASC">ID (возр.)</option>
+          <option value="id:DESC">ID (убыв.)</option>
+          <option value="priority:DESC">Приоритет (убыв.)</option>
+          <option value="title:ASC">Название (А–Я)</option>
+        </select>
+      </div>
+      <ul id="taskList" class="list"></ul>
+      <div id="pagination" class="pagination"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

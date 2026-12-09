@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛР8: Основы 3D-графики</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #1e1e1e;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        h2 { margin-top: 20px; font-weight: 400; }
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 40px;
+            background: #2d2d2d;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        label { font-size: 14px; color: #bbb; }
+        input[type="range"] { width: 150px; cursor: pointer; }
+        canvas {
+            background-color: #111;
+            border: 1px solid #444;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <h2>3D Модель: Матрицы и Перспектива</h2>
+    <div class="controls">
+        <div class="control-group">
+            <label for="rotX">Поворот X: <span id="valX">30</span>°</label>
+            <input type="range" id="rotX" min="0" max="360" value="30">
+        </div>
+        <div class="control-group">
+            <label for="rotY">Поворот Y: <span id="valY">45</span>°</label>
+            <input type="range" id="rotY" min="0" max="360" value="45">
+        </div>
+    </div>
+    <canvas id="canvas" width="800" height="600"></canvas>
+    <script src="script.js"></script>
+</body>
+</html>

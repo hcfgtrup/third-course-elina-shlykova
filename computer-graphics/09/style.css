@@ -1,0 +1,154 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #12151c;
+  color: #e6edf7;
+  padding: 20px;
+}
+
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 16px;
+}
+
+.header h1 {
+  font-size: 1.4rem;
+  margin-bottom: 4px;
+}
+
+.header p {
+  color: #9fb0c7;
+  font-size: 0.95rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 18px;
+  align-items: start;
+}
+
+.canvas-panel {
+  position: relative;
+  background: #0b0d12;
+  border: 1px solid #263042;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hud {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(11, 13, 18, 0.82);
+  border: 1px solid rgba(159, 176, 199, 0.25);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: #cbd7e6;
+}
+
+.controls {
+  background: #181d27;
+  border: 1px solid #263042;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.controls h2 {
+  font-size: 1.05rem;
+}
+
+.control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #d2dce9;
+}
+
+select,
+input[type="range"] {
+  width: 100%;
+}
+
+select {
+  background: #0f131a;
+  color: #e6edf7;
+  border: 1px solid #324058;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  flex: 1;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+#resetBtn {
+  background: #2c3648;
+}
+
+#resetBtn:hover {
+  background: #39465d;
+}
+
+.legend {
+  border-top: 1px solid #263042;
+  padding-top: 12px;
+  font-size: 0.82rem;
+  color: #a9b8cc;
+}
+
+.legend h3 {
+  font-size: 0.9rem;
+  color: #e6edf7;
+  margin-bottom: 8px;
+}
+
+.legend ul {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
