@@ -2,134 +2,276 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Алгоритм Брезенхема</title>
+    <title>Лаба 2. Брезенхем и ЦДА</title>
     <style>
         body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
         canvas { border: 1px solid #ccc; background-color: #f9f9f9; margin-top: 20px; }
         .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; }
         input { width: 60px; padding: 5px; }
         button { padding: 5px 15px; cursor: pointer; }
-        table { margin-top: 20px; border-collapse: collapse; font-size: 14px; }
-        th, td { border: 1px solid #ddd; padding: 5px 10px; text-align: center; }
+        table { margin-top: 10px; border-collapse: collapse; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: center; }
         th { background-color: #f2f2f2; }
-        .pixel-list { margin-top: 20px; background: #eee; padding: 10px; border-radius: 5px; font-family: monospace; }
+        .pixel-list { margin-top: 20px; background: #eee; padding: 10px; border-radius: 5px; font-family: monospace; max-width: 900px; }
+        .diff { color: #c00; font-weight: bold; }
+        .cols { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
+        .col { display: flex; flex-direction: column; align-items: center; }
     </style>
 </head>
 <body>
-    <h1>Алгоритм Брезенхема</h1>
-    
+    <h1>Брезенхем и ЦДА: сравнение</h1>
+
     <div class="controls">
-        <label>x1: <input type="number" id="x1" value="2"></label>
-        <label>y1: <input type="number" id="y1" value="2"></label>
-        <label>x2: <input type="number" id="x2" value="20"></label>
-        <label>y2: <input type="number" id="y2" value="8"></label>
+        <label>x1: <input type="number" id="x1" value="0"></label>
+        <label>y1: <input type="number" id="y1" value="0"></label>
+        <label>x2: <input type="number" id="x2" value="5"></label>
+        <label>y2: <input type="number" id="y2" value="3"></label>
+
+        <label>Алгоритм:
+            <select id="algo">
+                <option value="both" selected>Оба</option>
+                <option value="bres">Брезенхем</option>
+                <option value="dda">ЦДА</option>
+            </select>
+        </label>
+
+        <label><input type="checkbox" id="bigPixels"> Увеличенные пиксели</label>
         <button id="drawBtn">Построить</button>
     </div>
 
-    <canvas id="canvas" width="600" height="450"></canvas>
+    <div class="cols">
+        <div class="col">
+            <h3>ЦДА</h3>
+            <canvas id="canvasDDA" width="600" height="450"></canvas>
+        </div>
+        <div class="col">
+            <h3>Брезенхем</h3>
+            <canvas id="canvasBres" width="600" height="450"></canvas>
+        </div>
+    </div>
 
-    <!-- Список пикселей -->
     <div class="pixel-list" id="pixelList"></div>
 
-    <!-- Таблица шагов -->
-    <h3>Таблица работы Брезенхема</h3>
-    <table id="stepsTable">
-        <thead>
-            <tr>
-                <th>шаг</th>
-                <th>x</th>
-                <th>y</th>
-                <th>error</th>
-                <th>error2</th>
-                <th>изменение</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+    <div class="cols">
+        <div class="col">
+            <h3>Таблица ЦДА</h3>
+            <table id="tableDDA">
+                <thead>
+                    <tr><th>шаг</th><th>x</th><th>y</th><th>округл. x</th><th>округл. y</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class="col">
+            <h3>Таблица Брезенхема</h3>
+            <table id="tableBres">
+                <thead>
+                    <tr><th>шаг</th><th>x</th><th>y</th><th>error</th><th>error2</th><th>изменение</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
 
     <script>
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
         const scale = 15;
+        const cDDA = document.getElementById('canvasDDA');
+        const ctxDDA = cDDA.getContext('2d');
+        const cBres = document.getElementById('canvasBres');
+        const ctxBres = cBres.getContext('2d');
 
-        function putPixel(x, y, color = 'black') {
-            ctx.fillStyle = color;
-            ctx.fillRect(x * scale, y * scale, scale, scale);
+        function clearAll() {
+            ctxDDA.clearRect(0, 0, cDDA.width, cDDA.height);
+            ctxBres.clearRect(0, 0, cBres.width, cBres.height);
         }
 
-        function lineBresenham(x1, y1, x2, y2) {
-            const stepsTableBody = document.querySelector('#stepsTable tbody');
-            stepsTableBody.innerHTML = '';
-            
-            const pixelList = document.getElementById('pixelList');
-            pixelList.innerHTML = '';
+        function putPixel(ctx, x, y, color = 'black', big = false) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * scale, y * scale, scale, scale);
+            if (big) {
+                ctx.strokeStyle = '#999';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x * scale + 0.5, y * scale + 0.5, scale - 1, scale - 1);
+            }
+        }
 
+        function lineDDA(x1, y1, x2, y2, ctx, big, tableBody) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const steps = Math.max(Math.abs(dx), Math.abs(dy));
+            const pixels = [];
+
+            if (steps === 0) {
+                putPixel(ctx, x1, y1, 'blue', big);
+                pixels.push([x1, y1]);
+                if (tableBody) {
+                    tableBody.innerHTML = `<tr><td>0</td><td>${x1}</td><td>${y1}</td><td>${x1}</td><td>${y1}</td></tr>`;
+                }
+                return pixels;
+            }
+
+            const xStep = dx / steps;
+            const yStep = dy / steps;
+            let x = x1;
+            let y = y1;
+
+            if (tableBody) tableBody.innerHTML = '';
+
+            for (let i = 0; i <= steps; i++) {
+                const rx = Math.round(x);
+                const ry = Math.round(y);
+                putPixel(ctx, rx, ry, 'blue', big);
+                pixels.push([rx, ry]);
+
+                if (tableBody) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${i}</td><td>${x.toFixed(2)}</td><td>${y.toFixed(2)}</td><td>${rx}</td><td>${ry}</td>`;
+                    tableBody.appendChild(row);
+                }
+
+                x += xStep;
+                y += yStep;
+            }
+            return pixels;
+        }
+
+        function lineBresenham(x1, y1, x2, y2, ctx, big, tableBody) {
             const dx = Math.abs(x2 - x1);
             const dy = Math.abs(y2 - y1);
-            
             const sx = x1 < x2 ? 1 : -1;
             const sy = y1 < y2 ? 1 : -1;
 
             let error = dx - dy;
-
             let x = x1;
             let y = y1;
+            let step = 0;
+            const pixels = [];
 
-            let stepCount = 0;
+            if (tableBody) tableBody.innerHTML = '';
 
             while (true) {
-                putPixel(x, y);
-                
-                pixelList.innerHTML += `(${x}, ${y}) `;
+                putPixel(ctx, x, y, 'black', big);
+                pixels.push([x, y]);
 
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${stepCount}</td>
-                    <td>${x}</td>
-                    <td>${y}</td>
-                    <td>${error}</td>
-                    <td>-</td>
-                    <td>-</td>
-                `;
-                stepsTableBody.appendChild(row);
+                const curX = x;
+                const curY = y;
+                const errorBefore = error;
+                const isLast = (x === x2 && y === y2);
 
-                if (x === x2 && y === y2) break;
+                let error2Text = '—';
+                let changed = '—';
 
-                const error2 = 2 * error;
-                
-                const lastRow = stepsTableBody.lastChild;
-                lastRow.cells[4].textContent = error2;
+                if (!isLast) {
+                    const error2 = 2 * errorBefore;
+                    error2Text = String(error2);
+                    const moves = [];
 
-                let changed = '';
-                if (error2 > -dy) {
-                    error -= dy;
-                    x += sx;
-                    changed += 'x ';
+                    if (error2 > -dy) {
+                        error -= dy;
+                        x += sx;
+                        moves.push('x');
+                    }
+                    if (error2 < dx) {
+                        error += dx;
+                        y += sy;
+                        moves.push('y');
+                    }
+
+                    changed = moves.length > 0 ? moves.join(', ') : '—';
                 }
-                if (error2 < dx) {
-                    error += dx;
-                    y += sy;
-                    changed += 'y';
-                }
-                
-                lastRow.cells[5].textContent = changed;
 
-                stepCount++;
+                if (tableBody) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${step}</td>
+                        <td>${curX}</td>
+                        <td>${curY}</td>
+                        <td>${errorBefore}</td>
+                        <td>${error2Text}</td>
+                        <td>${changed}</td>
+                    `;
+                    tableBody.appendChild(row);
+                }
+
+                if (isLast) break;
+                step++;
             }
+
+            return pixels;
         }
 
-        document.getElementById('drawBtn').addEventListener('click', () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const x1 = parseInt(document.getElementById('x1').value);
-            const y1 = parseInt(document.getElementById('y1').value);
-            const x2 = parseInt(document.getElementById('x2').value);
-            const y2 = parseInt(document.getElementById('y2').value);
-            
-            lineBresenham(x1, y1, x2, y2);
-        });
+        function comparePixels(a, b) {
+            const n = Math.max(a.length, b.length);
+            const diffs = [];
+            for (let i = 0; i < n; i++) {
+                const pa = a[i];
+                const pb = b[i];
+                if (!pa || !pb || pa[0] !== pb[0] || pa[1] !== pb[1]) {
+                    diffs.push(i);
+                }
+            }
+            return diffs;
+        }
 
-        document.getElementById('drawBtn').click();
+        function renderPixelList(ddaPixels, bresPixels) {
+            const el = document.getElementById('pixelList');
+            const diffs = comparePixels(ddaPixels, bresPixels);
+            const fmt = (p) => p ? `(${p[0]}, ${p[1]})` : '—';
+
+            let html = '<b>ЦДА:</b> ' + ddaPixels.map(fmt).join(' ') + '<br><br>';
+            html += '<b>Брезенхем:</b> ' + bresPixels.map(fmt).join(' ') + '<br><br>';
+
+            if (diffs.length === 0) {
+                html += '<b>Наборы пикселей совпадают.</b>';
+            } else {
+                html += `<b>Расхождения на индексах шагов:</b> <span class="diff">${diffs.join(', ')}</span><br>`;
+                html += '<b>Отличия:</b><br>';
+                for (const i of diffs) {
+                    html += `шаг ${i}: ЦДА ${fmt(ddaPixels[i])} vs Брезенхем ${fmt(bresPixels[i])}<br>`;
+                }
+            }
+
+            el.innerHTML = html;
+        }
+
+        function draw() {
+            clearAll();
+
+            const x1 = parseInt(document.getElementById('x1').value, 10);
+            const y1 = parseInt(document.getElementById('y1').value, 10);
+            const x2 = parseInt(document.getElementById('x2').value, 10);
+            const y2 = parseInt(document.getElementById('y2').value, 10);
+            const algo = document.getElementById('algo').value;
+            const big = document.getElementById('bigPixels').checked;
+
+            const tableDDA = document.querySelector('#tableDDA tbody');
+            const tableBres = document.querySelector('#tableBres tbody');
+            tableDDA.innerHTML = '';
+            tableBres.innerHTML = '';
+
+            let ddaPixels = [];
+            let bresPixels = [];
+
+            if (algo === 'dda' || algo === 'both') {
+                ddaPixels = lineDDA(x1, y1, x2, y2, ctxDDA, big, tableDDA);
+            }
+            if (algo === 'bres' || algo === 'both') {
+                bresPixels = lineBresenham(x1, y1, x2, y2, ctxBres, big, tableBres);
+            }
+
+            if (algo !== 'both') {
+                const fakeCtx = document.createElement('canvas').getContext('2d');
+                ddaPixels = lineDDA(x1, y1, x2, y2, fakeCtx, false, null);
+                bresPixels = lineBresenham(x1, y1, x2, y2, fakeCtx, false, null);
+            }
+
+            renderPixelList(ddaPixels, bresPixels);
+        }
+
+        document.getElementById('drawBtn').addEventListener('click', draw);
+        document.getElementById('algo').addEventListener('change', draw);
+        document.getElementById('bigPixels').addEventListener('change', draw);
+        draw();
     </script>
 </body>
 </html>
